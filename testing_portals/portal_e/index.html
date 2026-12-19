@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Portal E - Paginated Student Records with Search</title>
+    <style>
+        body { font-family: "Segoe UI", sans-serif; margin: 24px; background: #f1f5f9; color: #1e293b; }
+        .card { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); max-width: 950px; margin: 0 auto; }
+        .search-bar { display: flex; gap: 12px; margin-bottom: 20px; }
+        .search-bar input { flex: 1; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; }
+        th { background: #f8fafc; font-size: 0.85rem; color: #64748b; }
+        .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; font-size: 0.85rem; color: #64748b; }
+        .page-btn { padding: 6px 14px; border: 1px solid #cbd5e1; background: #fff; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Portal E: Paginated Evaluation Registry</h2>
+        <div class="search-bar">
+            <input type="text" id="student-search-input" placeholder="Search by Register Number (e.g. 2114001001)...">
+            <button class="page-btn">Search</button>
+        </div>
+
+        <table id="paginated-table">
+            <thead>
+                <tr>
+                    <th>Roll / Reg No</th>
+                    <th>Candidate Name</th>
+                    <th>Status</th>
+                    <th>CIA Mark (50)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="reg-val">2426J1546</td>
+                    <td>KPR Candidate</td>
+                    <td><span style="color:#d97706; font-weight:600;">Pending</span></td>
+                    <td><input type="number" value="" style="width:70px; padding:4px;"></td>
+                </tr>
+                <tr>
+                    <td class="reg-val">2114001001</td>
+                    <td>Aditya Sharma</td>
+                    <td><span style="color:#16a34a; font-weight:600;">Verified</span></td>
+                    <td><input type="number" value="42.5" style="width:70px; padding:4px;"></td>
+                </tr>
+                <tr>
+                    <td class="reg-val">2114001002</td>
+                    <td>Bhavna Krishnan</td>
+                    <td><span style="color:#d97706; font-weight:600;">Pending</span></td>
+                    <td><input type="number" value="" style="width:70px; padding:4px;"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            <span>Showing Page 1 of 5 (50 Students)</span>
+            <div>
+                <button class="page-btn">Previous</button>
+                <button class="page-btn" style="background:#2563eb; color:#fff; border-color:#2563eb;">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">Next</button>
+            </div>
+        </div>
+    </div>
+    <script src="/desktop/portal_automator.js"></script>
+    <script src="/desktop/smartscan_widget.js"></script>
+</body>
+</html>

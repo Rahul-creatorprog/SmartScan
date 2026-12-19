@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Portal B - Individual Student Marks Entry Form</title>
+    <style>
+        body { font-family: "Segoe UI", Tahoma, sans-serif; margin: 24px; background: #f8fafc; color: #1e293b; }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); padding: 24px; }
+        .header { border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 20px; }
+        .header h2 { margin: 0; color: #1e3a8a; }
+        .student-select-box { display: flex; gap: 16px; align-items: center; background: #eff6ff; padding: 14px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #bfdbfe; }
+        .student-select-box select { padding: 8px 12px; border-radius: 6px; border: 1px solid #94a3b8; font-size: 0.95rem; }
+        .section-title { font-size: 1rem; font-weight: 700; color: #334155; margin: 18px 0 10px; border-left: 4px solid #2563eb; padding-left: 8px; }
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .form-group label { font-size: 0.8rem; font-weight: 600; color: #64748b; }
+        .form-group input { padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; font-weight: 600; text-align: center; }
+        .form-group input:focus { border-color: #2563eb; outline: none; background: #f0fdf4; }
+        .footer { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 16px; }
+        .total-display { font-size: 1.1rem; font-weight: 700; color: #1e3a8a; }
+        .btn-submit { background: #2563eb; color: #fff; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+        .btn-submit:hover { background: #1d4ed8; }
+        .toast { display: none; background: #dcfce7; border: 1px solid #86efac; color: #166534; padding: 10px 16px; border-radius: 6px; font-weight: 600; margin-top: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Portal B: Individual Student Evaluation Form</h2>
+            <p style="margin: 4px 0 0; color: #64748b; font-size: 0.88rem;">Subject: CS8501 - Theory of Computation • CIA-1</p>
+        </div>
+
+        <div class="student-select-box">
+            <label for="student-selector"><b>Select Candidate:</b></label>
+            <select id="student-selector">
+                <option value="2426J1546">2426J1546 - KPR Candidate (III B.Sc IT)</option>
+                <option value="2114001001">2114001001 - Aditya Sharma</option>
+                <option value="2114001002">2114001002 - Bhavna Krishnan</option>
+                <option value="2114001003">2114001003 - Chetan Patel</option>
+            </select>
+        </div>
+
+        <div class="section-title">Section A — Short Questions (Max 1 mark each)</div>
+        <div class="grid-form">
+            <div class="form-group"><label>Question 1</label><input type="number" id="q1" class="mark-input" min="0" max="1" step="0.5"></div>
+            <div class="form-group"><label>Question 2</label><input type="number" id="q2" class="mark-input" min="0" max="1" step="0.5"></div>
+            <div class="form-group"><label>Question 3</label><input type="number" id="q3" class="mark-input" min="0" max="1" step="0.5"></div>
+            <div class="form-group"><label>Question 4</label><input type="number" id="q4" class="mark-input" min="0" max="1" step="0.5"></div>
+            <div class="form-group"><label>Question 5</label><input type="number" id="q5" class="mark-input" min="0" max="1" step="0.5"></div>
+            <div class="form-group"><label>Question 6</label><input type="number" id="q6" class="mark-input" min="0" max="1" step="0.5"></div>
+        </div>
+
+        <div class="section-title">Section B — Analytical Questions (Max 5 marks each)</div>
+        <div class="grid-form">
+            <div class="form-group"><label>Question 7(a)</label><input type="number" id="q7a" class="mark-input" min="0" max="5" step="0.5"></div>
+            <div class="form-group"><label>Question 7(b)</label><input type="number" id="q7b" class="mark-input" min="0" max="5" step="0.5"></div>
+            <div class="form-group"><label>Question 8(a)</label><input type="number" id="q8a" class="mark-input" min="0" max="5" step="0.5"></div>
+            <div class="form-group"><label>Question 8(b)</label><input type="number" id="q8b" class="mark-input" min="0" max="5" step="0.5"></div>
+        </div>
+
+        <div class="section-title">Section C — Comprehensive Questions (Max 8 marks each)</div>
+        <div class="grid-form">
+            <div class="form-group"><label>Question 10(a)</label><input type="number" id="q10a" class="mark-input" min="0" max="8" step="0.5"></div>
+            <div class="form-group"><label>Question 10(b)</label><input type="number" id="q10b" class="mark-input" min="0" max="8" step="0.5"></div>
+        </div>
+
+        <div class="footer">
+            <div class="total-display">Grand Total: <span id="form-total">0</span>/50</div>
+            <button id="submit-student-btn" class="btn-submit">Submit Student Marks</button>
+        </div>
+        <div id="portal-b-toast" class="toast">✓ Student marks saved successfully!</div>
+    </div>
+
+    <script>
+        const inputs = document.querySelectorAll(".mark-input");
+        const totalSpan = document.getElementById("form-total");
+        const toast = document.getElementById("portal-b-toast");
+
+        inputs.forEach(inp => {
+            inp.addEventListener("input", () => {
+                let sum = 0;
+                inputs.forEach(i => sum += parseFloat(i.value) || 0);
+                totalSpan.textContent = sum;
+            });
+        });
+
+        document.getElementById("submit-student-btn").addEventListener("click", () => {
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 3500);
+        });
+    </script>
+    <script src="/desktop/portal_automator.js"></script>
+    <script src="/desktop/smartscan_widget.js"></script>
+</body>
+</html>

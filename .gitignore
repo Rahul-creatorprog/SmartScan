@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Runtime Uploads, Sample Booklet Photos, Queues & Logs (Protect Exam Sheet Privacy)
+data/uploads/
+data/processed/
+data/logs/
+data/*.json
+frontend/mobile/sample_kpr.jpg
+*.tmp
+*.log
+
+# OS & Editor Junk
+.DS_Store
+Thumbs.db

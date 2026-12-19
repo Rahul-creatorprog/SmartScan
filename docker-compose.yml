@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # 1. MongoDB Database Service
+  mongodb:
+    image: mongo:7.0
+    container_name: smartscan_mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: smartscan_db
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - smartscan_network
+
+  # 2. SmartScan Central Backend & Automation Server
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: smartscan_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - DEBUG=false
+      - MONGODB_URL=mongodb://mongodb:27017
+      - MONGODB_DB_NAME=smartscan_db
+      - HOST=0.0.0.0
+      - PORT=8000
+      - SECRET_KEY=smartscan_production_institutional_secret_change_me
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - mongodb
+    networks:
+      - smartscan_network
+
+  # 3. Nginx Reverse Proxy with SSL & WebSocket Upgrade
+  nginx:
+    image: nginx:alpine
+    container_name: smartscan_proxy
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deployment/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+    networks:
+      - smartscan_network
+
+volumes:
+  mongo_data:
+
+networks:
+  smartscan_network:
+    driver: bridge

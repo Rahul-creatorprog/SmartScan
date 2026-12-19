@@ -1,0 +1,1 @@
+"""SmartScan Database Package (MongoDB)"""

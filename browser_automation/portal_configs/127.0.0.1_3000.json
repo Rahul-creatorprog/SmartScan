@@ -1,0 +1,92 @@
+{
+  "layout_type": "HORIZONTAL_TABLE",
+  "confidence": 0.94,
+  "table_selector": "#marks-table",
+  "reg_col_index": 1,
+  "reg_header": "Reg.No",
+  "question_columns": {
+    "Q1": {
+      "colIndex": 3,
+      "header": "Q1 (1)"
+    },
+    "Q2": {
+      "colIndex": 4,
+      "header": "Q2 (1)"
+    },
+    "Q3": {
+      "colIndex": 5,
+      "header": "Q3 (1)"
+    },
+    "Q4": {
+      "colIndex": 6,
+      "header": "Q4 (1)"
+    },
+    "Q5": {
+      "colIndex": 7,
+      "header": "Q5 (1)"
+    },
+    "Q6": {
+      "colIndex": 8,
+      "header": "Q6 (1)"
+    },
+    "Q7a": {
+      "colIndex": 9,
+      "header": "Q7(a) (5)"
+    },
+    "Q7b": {
+      "colIndex": 10,
+      "header": "Q7(b) (5)"
+    },
+    "Q8a": {
+      "colIndex": 11,
+      "header": "Q8(a) (5)"
+    },
+    "Q8b": {
+      "colIndex": 12,
+      "header": "Q8(b) (5)"
+    },
+    "Q9a": {
+      "colIndex": 13,
+      "header": "Q9(a) (5)"
+    },
+    "Q9b": {
+      "colIndex": 14,
+      "header": "Q9(b) (5)"
+    },
+    "Q10a": {
+      "colIndex": 15,
+      "header": "Q10(a) (8)"
+    },
+    "Q10b": {
+      "colIndex": 16,
+      "header": "Q10(b) (8)"
+    },
+    "Q11a": {
+      "colIndex": 17,
+      "header": "Q11(a) (8)"
+    },
+    "Q11b": {
+      "colIndex": 18,
+      "header": "Q11(b) (8)"
+    },
+    "Q12a": {
+      "colIndex": 19,
+      "header": "Q12(a) (8)"
+    },
+    "Q12b": {
+      "colIndex": 20,
+      "header": "Q12(b) (8)"
+    }
+  },
+  "total_col_index": 21,
+  "sample_students": [
+    "2426J1546",
+    "2426J1547",
+    "2426J1540",
+    "2426J1539",
+    "2426J1528"
+  ],
+  "host": "127.0.0.1:3000",
+  "verified": true,
+  "updated_at": "2026-12-17T01:36:48.370Z"
+}

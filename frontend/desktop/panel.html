@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartScan — Examination Marks Entry Suite</title>
+    <link rel="stylesheet" href="/desktop/panel.css">
+</head>
+<body>
+    <!-- Minimal Clean Top Header -->
+    <header class="topbar">
+        <div class="brand-group">
+            <span class="brand-logo">⚡</span>
+            <div>
+                <div class="brand-title">SmartScan</div>
+                <div class="brand-sub">Intelligent Marks Scanner &amp; Portal Automation</div>
+            </div>
+            <span id="session-badge" class="session-pill">Session: ...</span>
+            <div id="panel-status-pill" class="status-pill disconnected">
+                <span class="dot"></span>
+                <span id="pill-text">Waiting for Phone</span>
+            </div>
+        </div>
+
+        <div class="portal-launch-group">
+            <input type="text" id="portal-url-input" class="url-input" placeholder="Enter NetKampuss / Portal URL when ready (e.g. https://...)">
+            <button id="launch-browser-btn" class="btn-primary-sm" type="button">🌐 Open NetKampuss Browser</button>
+            <button id="ext-help-btn" class="btn-ghost-sm" type="button" title="Download &amp; install SmartScan Chrome/Edge Extension">🧩 Download Extension</button>
+        </div>
+    </header>
+
+    <!-- Main Workspace: Starts purely in Scanner-First Mode (No pre-loaded portals) -->
+    <main id="main-workspace" class="workspace-grid">
+        <!-- Left Stage: Either Clean QR Pairing/Sheet Preview OR Interactive Managed Cloud Browser -->
+        <section class="left-stage">
+            <!-- A. Scanner & Pairing View (Default on Startup) -->
+            <div id="scanner-stage" class="card scanner-card">
+                <div class="card-header">
+                    <div>
+                        <h3>📱 Mobile Scanner &amp; Booklet Preview</h3>
+                        <small id="scanner-stage-sub">Scan the QR code below with your phone camera to connect and capture front sheets.</small>
+                    </div>
+                    <button id="show-qr-btn" class="btn-ghost-sm hidden" type="button">Show QR Link</button>
+                </div>
+
+                <!-- QR Code + Pairing Link Box -->
+                <div id="pairing-section" class="pairing-stage">
+                    <div class="qr-card">
+                        <img id="qr-image" class="qr-code-img" src="" alt="Scan QR Code to Pair Phone">
+                        <div class="qr-hint">Point your mobile phone camera at this QR code</div>
+                    </div>
+
+                    <div class="pairing-info">
+                        <label>Direct Mobile Scanner Link</label>
+                        <div class="copy-row">
+                            <code id="pairing-url-display">Loading link...</code>
+                            <button id="copy-link-btn" class="btn-ghost-sm" type="button">Copy</button>
+                        </div>
+
+                        <div class="upload-fallback-box">
+                            <input type="file" id="desktop-file-input" accept="image/*" class="hidden">
+                            <button id="desktop-upload-btn" class="btn-outline" type="button">📁 Or Upload Booklet Image from This PC</button>
+                        </div>
+
+                        <div class="how-it-works-mini">
+                            <div><b>1.</b> Scan QR on phone &rarr; mobile camera/upload opens automatically.</div>
+                            <div><b>2.</b> Capture or upload front sheet &rarr; marks appear here live.</div>
+                            <div><b>3.</b> When ready for NetKampuss, paste URL above or <a id="quick-ext-download" href="/api/v1/extension/download" download="SmartScan-Extension.zip" style="color:#60a5fa;text-decoration:underline;">download Chrome/Edge Extension (.zip)</a>.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scanned Answer Sheet Preview (Shown once a sheet arrives) -->
+                <div id="desktop-sheet-preview-box" class="sheet-preview-stage hidden">
+                    <div class="preview-meta-bar">
+                        <span id="detected-format-badge" class="format-pill">KPR Sheet</span>
+                        <button id="toggle-sheet-zoom" class="btn-ghost-sm" type="button">🔍 Enlarge Full Screen</button>
+                    </div>
+                    <img id="desktop-sheet-preview" alt="Scanned Answer Sheet Preview">
+                    <div id="header-crop-bar" class="header-crop-bar hidden">
+                        <span>Reg / Subject Crop:</span>
+                        <img id="header-crop-img" alt="Header OMR Crop">
+                    </div>
+                </div>
+            </div>
+
+            <!-- B. Interactive SmartScan Managed Cloud Browser (Hidden until faculty opens a URL) -->
+            <div id="browser-stage" class="card browser-card hidden">
+                <div class="browser-nav-bar">
+                    <button id="nav-back-btn" class="icon-btn" type="button" title="Back">←</button>
+                    <button id="nav-reload-btn" class="icon-btn" type="button" title="Reload">↻</button>
+                    <input type="text" id="active-browser-url" class="active-url-display" readonly>
+                    <span id="page-detect-badge" class="detect-badge">Analyzing Page...</span>
+                    <button id="learning-mode-btn" class="btn-purple-sm" type="button">🧠 Learning Mode</button>
+                    <button id="close-browser-btn" class="btn-ghost-sm" type="button">✕ Back to Scanner</button>
+                </div>
+
+                <div class="browser-viewport-wrap" tabindex="0" id="browser-viewport-wrap">
+                    <img id="remote-browser-screen" alt="SmartScan Managed Browser Live Viewport">
+                    <div id="browser-loading-overlay" class="browser-overlay hidden">Connecting to Managed Chromium...</div>
+                </div>
+
+                <!-- Learning Mode Drawer (Overlays inside browser card when clicked) -->
+                <div id="learning-mode-drawer" class="learning-drawer hidden">
+                    <div class="drawer-header">
+                        <strong>🧠 Adaptive Learning Mode — Verify Portal Field Mappings</strong>
+                        <button id="close-learning-btn" class="btn-ghost-sm" type="button">✕ Close</button>
+                    </div>
+                    <div id="learning-mode-body" class="drawer-body">Inspecting live portal DOM...</div>
+                    <div class="drawer-footer">
+                        <button id="save-portal-config-btn" class="btn-success-sm" type="button">✓ Save Verified Portal Configuration</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Stage: Real-Time Marks Review, Approval Queue & Automation Actions -->
+        <aside class="right-stage card review-card">
+            <div class="card-header">
+                <h3>📝 Marks Review &amp; Approval</h3>
+                <span id="queue-count-badge" class="queue-pill">0 Approved</span>
+            </div>
+
+            <!-- Waiting State (Before first sheet is scanned) -->
+            <div id="waiting-review-state" class="waiting-state">
+                <div class="waiting-icon">📄</div>
+                <h4>Ready for Answer Booklet</h4>
+                <p>Pair your phone via QR or upload a booklet photo. Extracted student ID, subject code, and question marks will appear here for review.</p>
+                <div class="waiting-actions">
+                    <button id="export-csv-empty-btn" class="btn-outline" type="button" style="display:none;">📥 Export CSV</button>
+                </div>
+            </div>
+
+            <!-- Active Booklet Review State -->
+            <div id="review-section" class="review-box hidden">
+                <div id="validation-banner" class="validation-banner hidden"></div>
+
+                <div class="student-meta-card">
+                    <div class="meta-field">
+                        <label>Register Number</label>
+                        <input type="text" id="reg-no-input" class="meta-input" placeholder="e.g. 2426J1540">
+                        <span id="reg-conf-badge" class="conf-badge high">OMR</span>
+                    </div>
+                    <div class="meta-field">
+                        <label>Subject Code</label>
+                        <input type="text" id="subject-input" class="meta-input" placeholder="e.g. 31T">
+                    </div>
+                </div>
+
+                <div class="marks-table-wrapper">
+                    <table class="marks-grid">
+                        <thead>
+                            <tr>
+                                <th>Q.No</th>
+                                <th>Handwriting</th>
+                                <th>Mark</th>
+                                <th>Max</th>
+                            </tr>
+                        </thead>
+                        <tbody id="marks-rows-container"></tbody>
+                    </table>
+                </div>
+
+                <div class="totals-summary-card">
+                    <div>Sec A: <b id="sec-a-total">0</b>/6</div>
+                    <div>Sec B: <b id="sec-b-total">0</b>/15</div>
+                    <div>Sec C: <b id="sec-c-total">0</b>/24</div>
+                    <div class="grand-total">Total: <span id="grand-total-val">0</span>/50</div>
+                </div>
+                <div id="sheet-totals-compare" class="sheet-totals-compare hidden"></div>
+
+                <div class="action-footer">
+                    <button id="reject-btn" class="btn btn-danger" type="button">✕ Reject</button>
+                    <button id="approve-btn" class="btn btn-success" type="button">✓ Approve &amp; Enter</button>
+                </div>
+
+                <!-- Browser Entry Actions (Shown when Managed Browser is open OR approved) -->
+                <div id="portal-entry-controls" class="portal-actions hidden">
+                    <button id="browser-enter-btn" class="btn btn-purple" type="button">🤖 Enter Current Student</button>
+                    <button id="browser-enter-all-btn" class="btn btn-purple hidden" type="button" style="background:#4f46e5;">⚡ Enter All Approved</button>
+                    <button id="browser-save-btn" class="btn btn-blue" type="button">💾 Save Portal</button>
+                </div>
+
+                <div id="submission-status-banner" class="status-banner hidden"></div>
+
+                <div id="playwright-audit-box" class="audit-box hidden">
+                    <div class="audit-head">
+                        <strong>Playwright Automation Audit</strong>
+                        <a id="pw-screenshot-link" href="#" target="_blank">View Screenshot &rarr;</a>
+                    </div>
+                    <pre id="pw-log-output"></pre>
+                </div>
+            </div>
+
+            <!-- Approved Queue & CSV Fallback Export Bar -->
+            <div class="queue-footer">
+                <div id="approved-queue-list" class="queue-chips"></div>
+                <button id="export-csv-btn" class="btn-outline" type="button" disabled>📥 Download Approved Marks (CSV)</button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Chrome/Edge Extension Modal (For College/Home PCs using regular Chrome browser) -->
+    <div id="ext-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3>🧩 SmartScan Chrome / Edge Extension (College &amp; Home Use)</h3>
+                <button id="close-ext-modal" class="btn-ghost-sm" type="button">✕</button>
+            </div>
+            <div class="modal-body">
+                <a id="ext-zip-download-link" href="/api/v1/extension/download" download="SmartScan-Extension.zip" class="btn-approve" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;margin-bottom:14px;width:100%;">
+                    ⬇️ Download SmartScan-Extension.zip (Chrome &amp; Edge)
+                </a>
+                <p style="margin-top:0;">This ZIP is automatically pre-configured to connect to your central SmartScan server (<code id="ext-configured-origin">detecting...</code>).</p>
+                <ol>
+                    <li><b>Download &amp; Extract ZIP:</b> Click the green button above, then right-click <code>SmartScan-Extension.zip</code> &rarr; <b>Extract All</b> into a folder.</li>
+                    <li><b>Open Extensions Page:</b> Open <code>chrome://extensions</code> (or <code>edge://extensions</code> in Microsoft Edge) and enable <b>Developer mode</b>.</li>
+                    <li><b>Load Unpacked:</b> Click <b>Load unpacked</b> and choose the extracted folder containing <code>manifest.json</code>.</li>
+                    <li><b>Open NetKampuss Normally:</b> Whenever you reach any marks-entry page in your regular Chrome/Edge browser, SmartScan pops up automatically — zero extra installs per faculty computer required!</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script src="/desktop/panel.js"></script>
+</body>
+</html>

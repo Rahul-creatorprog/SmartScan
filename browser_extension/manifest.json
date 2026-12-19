@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "SmartScan - Examination Marks Assistant",
+  "version": "1.0.0",
+  "description": "Automatically displays the SmartScan QR Scanner & Review Panel when a marks-entry portal (e.g., NetKampuss) is opened.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["http://localhost:3000/*", "http://*/*", "https://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

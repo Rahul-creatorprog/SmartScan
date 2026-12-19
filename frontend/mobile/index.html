@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SmartScan - Mobile Scanner</title>
+    <link rel="stylesheet" href="scanner.css">
+</head>
+<body>
+    <div class="scanner-container">
+        <!-- Hidden Native Camera & Gallery Inputs -->
+        <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden-input">
+        <input type="file" id="file-input" accept="image/*" class="hidden-input">
+
+        <!-- Top App Bar -->
+        <header class="app-header">
+            <div class="brand">
+                <span class="logo-icon">📸</span>
+                <span class="brand-title">SmartScan</span>
+            </div>
+            <div id="connection-badge" class="badge disconnected">
+                <span class="status-dot"></span>
+                <span id="connection-status-text">Disconnected</span>
+            </div>
+        </header>
+
+        <!-- Session Pairing & Mode Switcher Bar -->
+        <div class="session-bar">
+            <div class="session-info">
+                <span>Session:</span>
+                <strong id="session-display">Not Paired</strong>
+            </div>
+            <div class="mode-tabs">
+                <button id="tab-scanner-btn" class="tab-btn active">📷 Scanner</button>
+                <button id="tab-marks-btn" class="tab-btn">📝 Marks Entry</button>
+            </div>
+            <button id="switch-camera-btn" class="icon-btn" title="Switch Camera" aria-label="Switch Camera">🔄</button>
+        </div>
+
+        <!-- VIEW 1: Camera Viewport & Viewfinder -->
+        <main id="scanner-view" class="viewport-wrapper">
+            <video id="camera-stream" autoplay playsinline muted></video>
+            <canvas id="quality-canvas" class="hidden-canvas"></canvas>
+
+            <!-- Document Framing Overlay Guide (shown when live stream is active) -->
+            <div class="viewfinder-box" id="viewfinder">
+                <div class="corner corner-tl"></div>
+                <div class="corner corner-tr"></div>
+                <div class="corner corner-bl"></div>
+                <div class="corner corner-br"></div>
+                <div class="guide-text">Align Booklet Front Page Within Frame</div>
+            </div>
+
+            <!-- Clean Fallback Launch Card (shown when live stream is blocked over HTTP) -->
+            <div id="http-fallback-card" class="fallback-card hidden">
+                <div class="fallback-icon">📄</div>
+                <h3>Scan or Upload Answer Sheet</h3>
+                <p>Live camera preview requires HTTPS on Wi-Fi. Use your phone camera or choose a photo below—preview will open immediately.</p>
+                <div class="fallback-buttons">
+                    <button id="card-camera-btn" class="btn btn-primary">📷 Open Camera</button>
+                    <button id="card-upload-btn" class="btn btn-secondary">📁 Upload Image</button>
+                </div>
+            </div>
+
+            <!-- Quality Diagnostic HUD -->
+            <div id="quality-hud" class="quality-hud">
+                <div id="lighting-indicator" class="hud-item normal">
+                    <span class="hud-label">Light:</span>
+                    <span id="lighting-val">Checking...</span>
+                </div>
+                <div id="focus-indicator" class="hud-item normal">
+                    <span class="hud-label">Clarity:</span>
+                    <span id="focus-val">Checking...</span>
+                </div>
+            </div>
+
+            <!-- Toast / Guidance Notifications -->
+            <div id="toast-message" class="toast hidden"></div>
+        </main>
+
+        <!-- VIEW 2: Mobile Marks Entry Page (Available on open + updates automatically after scan/upload) -->
+        <section id="marks-entry-view" class="marks-view hidden">
+            <div class="marks-card">
+                <div class="marks-card-header">
+                    <div>
+                        <h3>Marks Entry Sheet</h3>
+                        <small id="marks-portal-subtitle">KPR College • Portal A Sync Ready</small>
+                    </div>
+                    <span id="marks-total-pill" class="total-pill">Total: 0 / 50</span>
+                </div>
+
+                <div class="meta-row">
+                    <div class="meta-col">
+                        <label for="mobile-reg-no">Register Number</label>
+                        <input type="text" id="mobile-reg-no" value="2426J1546" placeholder="e.g. 2426J1546">
+                    </div>
+                    <div class="meta-col">
+                        <label for="mobile-subject-code">Subject Code</label>
+                        <input type="text" id="mobile-subject-code" value="53B" placeholder="e.g. 53B">
+                    </div>
+                </div>
+
+                <div class="mobile-marks-table-wrap">
+                    <table class="mobile-marks-table">
+                        <thead>
+                            <tr>
+                                <th>Q.No</th>
+                                <th>Sec</th>
+                                <th>CO</th>
+                                <th>Mark</th>
+                                <th>Max</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mobile-marks-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="marks-actions">
+                    <button id="mobile-back-scan-btn" class="btn btn-secondary">📷 Back to Scan</button>
+                    <button id="mobile-approve-btn" class="btn btn-success">✓ Approve & Enter</button>
+                </div>
+                <div id="mobile-entry-status" class="entry-status hidden"></div>
+            </div>
+        </section>
+
+        <!-- FULL-SCREEN IMAGE PREVIEW OVERLAY (Outside footer so it is never clipped!) -->
+        <div id="preview-container" class="preview-overlay hidden">
+            <div class="preview-header">
+                <span id="preview-title">Answer Sheet Preview</span>
+                <span id="preview-status-badge" class="preview-badge pending">Ready to Send</span>
+            </div>
+            <div class="preview-img-stage">
+                <img id="captured-preview" alt="Booklet Snapshot Preview">
+            </div>
+
+            <!-- Summary strip shown after upload completes -->
+            <div id="post-upload-summary" class="post-upload-summary hidden">
+                <div>
+                    <strong id="summary-reg">Reg No: 2426J1546</strong>
+                    <span id="summary-total">Total: 23 / 50 • Sent to Desktop</span>
+                </div>
+            </div>
+
+            <!-- Actions BEFORE upload -->
+            <div id="pre-upload-actions" class="preview-actions">
+                <button id="retake-btn" class="btn btn-secondary">✕ Retake / Change</button>
+                <button id="upload-btn" class="btn btn-primary">✓ Confirm & Send</button>
+            </div>
+
+            <!-- Actions AFTER upload (keeps preview visible instead of black screen) -->
+            <div id="post-upload-actions" class="preview-actions hidden">
+                <button id="scan-next-btn" class="btn btn-secondary">📷 Scan / Upload Next</button>
+                <button id="open-marks-after-upload-btn" class="btn btn-success">📝 Open Marks Entry</button>
+            </div>
+        </div>
+
+        <!-- Capture & Upload Controls Footer -->
+        <footer id="controls-footer" class="controls-footer">
+            <div id="live-controls" class="live-actions">
+                <button id="history-toggle-btn" class="btn-round-mini" title="Scan History">📋</button>
+
+                <!-- Center Shutter / Camera Button -->
+                <button id="shutter-btn" class="shutter-button" aria-label="Take Photo">
+                    <div class="shutter-inner"></div>
+                </button>
+
+                <!-- Upload Image Button -->
+                <button id="pick-image-btn" class="btn-round-mini btn-upload" title="Upload Image">📁</button>
+
+                <div id="scan-count-badge" class="count-badge" title="Scans completed">0</div>
+            </div>
+
+            <!-- Upload Progress Bar -->
+            <div id="upload-progress-wrapper" class="progress-wrapper hidden">
+                <div class="progress-bar-container">
+                    <div id="upload-progress-bar" class="progress-fill"></div>
+                </div>
+                <span id="upload-progress-text">Uploading & recognizing...</span>
+            </div>
+        </footer>
+
+        <!-- Slide-up Scan History Drawer -->
+        <aside id="history-drawer" class="drawer hidden">
+            <div class="drawer-header">
+                <h3>Session Scan History</h3>
+                <button id="close-drawer-btn" class="close-btn">✕</button>
+            </div>
+            <div id="history-list" class="history-list-content">
+                <p class="empty-state">No answer booklets scanned yet.</p>
+            </div>
+        </aside>
+    </div>
+
+    <script src="scanner.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Portal C - Vertical Question-Wise Entry Table</title>
+    <style>
+        body { font-family: "Segoe UI", sans-serif; margin: 24px; background: #f8fafc; color: #1e293b; }
+        .wrapper { max-width: 720px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .header { margin-bottom: 20px; border-bottom: 2px solid #3b82f6; padding-bottom: 12px; }
+        .student-bar { display: flex; justify-content: space-between; background: #f1f5f9; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-weight: 600; font-size: 0.9rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; }
+        th { background: #f8fafc; font-size: 0.82rem; }
+        input[type="number"] { width: 80px; padding: 6px; text-align: center; border: 1px solid #94a3b8; border-radius: 4px; font-weight: 700; }
+        .actions { margin-top: 18px; text-align: right; }
+        .btn-save { background: #059669; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="header">
+            <h2>Portal C: Question-Wise Vertical Sheet</h2>
+            <p style="color: #64748b; margin: 4px 0 0; font-size: 0.85rem;">Vertical Layout Matrix (NetKampuss Question-First Scheme)</p>
+        </div>
+
+        <div class="student-bar">
+            <span>Register Number: <span id="portal-c-regno" style="color:#2563eb;">2114001001</span></span>
+            <span>Student: Aditya Sharma</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Question</th>
+                    <th>Section</th>
+                    <th>Course Outcome</th>
+                    <th>Max Marks</th>
+                    <th>Awarded Marks</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Q1</td><td>Section A</td><td>CO1</td><td>1.0</td><td><input type="number" id="v_q1" class="v-mark" max="1" min="0"></td></tr>
+                <tr><td>Q2</td><td>Section A</td><td>CO1</td><td>1.0</td><td><input type="number" id="v_q2" class="v-mark" max="1" min="0"></td></tr>
+                <tr><td>Q3</td><td>Section A</td><td>CO2</td><td>1.0</td><td><input type="number" id="v_q3" class="v-mark" max="1" min="0"></td></tr>
+                <tr><td>Q7a</td><td>Section B</td><td>CO2</td><td>5.0</td><td><input type="number" id="v_q7a" class="v-mark" max="5" min="0"></td></tr>
+                <tr><td>Q7b</td><td>Section B</td><td>CO2</td><td>5.0</td><td><input type="number" id="v_q7b" class="v-mark" max="5" min="0"></td></tr>
+                <tr><td>Q10a</td><td>Section C</td><td>CO4</td><td>8.0</td><td><input type="number" id="v_q10a" class="v-mark" max="8" min="0"></td></tr>
+            </tbody>
+        </table>
+
+        <div class="actions">
+            <button id="portal-c-save-btn" class="btn-save">Save Evaluation Record</button>
+        </div>
+    </div>
+    <script src="/desktop/portal_automator.js"></script>
+    <script src="/desktop/smartscan_widget.js"></script>
+</body>
+</html>
