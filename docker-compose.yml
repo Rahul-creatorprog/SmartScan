@@ -23,19 +23,13 @@ services:
     container_name: smartscan_backend
     restart: always
     ports:
-      - "8000:8000"
+      - "3000:3000"
     environment:
-      - ENVIRONMENT=production
-      - DEBUG=false
-      - MONGODB_URL=mongodb://mongodb:27017
-      - MONGODB_DB_NAME=smartscan_db
-      - HOST=0.0.0.0
-      - PORT=8000
-      - SECRET_KEY=smartscan_production_institutional_secret_change_me
+      - NODE_ENV=production
+      - PORT=3000
     volumes:
       - ./data:/app/data
-    depends_on:
-      - mongodb
+      - ./browser_automation/portal_configs:/app/browser_automation/portal_configs
     networks:
       - smartscan_network
 

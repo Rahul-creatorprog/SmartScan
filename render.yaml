@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: smartscan-automation
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production

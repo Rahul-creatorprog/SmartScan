@@ -1,0 +1,12 @@
+node_modules
+.git
+.env
+.env.*
+data/uploads
+data/processed
+data/logs
+data/*.json
+frontend/mobile/sample_kpr.jpg
+*.log
+*.tmp
+__pycache__

@@ -10,23 +10,10 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
-
-const CHROME_PATHS = [
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
-];
+const { findBrowserExecutable } = require('./browser_locator');
 
 const CONFIG_DIR = path.join(__dirname, 'browser_automation', 'portal_configs');
 const VIEWPORT = { width: 1280, height: 800 };
-
-function findBrowserExecutable() {
-    for (const p of CHROME_PATHS) {
-        if (fs.existsSync(p)) return p;
-    }
-    return null;
-}
 
 /**
  * Validates portal destination URLs (blocks SSRF metadata IPs & non-HTTP schemes).
@@ -88,7 +75,7 @@ class ManagedBrowserManager {
         this.sessionLocks = new Map(); // sessionId -> Promise chain
         this.sharedBrowserPromise = null;
         this.onEvent = onEventCallback || (() => {});
-        this.execPath = findBrowserExecutable();
+        this.execPath = findBrowserExecutable(chromium);
 
         // Periodically close idle faculty contexts so RAM remains flat over hours
         this.reaperTimer = setInterval(() => {

@@ -5,23 +5,8 @@
  * on every input, optionally saves, and captures a verification screenshot.
  */
 
-const fs = require('fs');
-const path = require('path');
 const { chromium } = require('playwright-core');
-
-const CHROME_PATHS = [
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
-];
-
-function findInstalledBrowser() {
-    for (const p of CHROME_PATHS) {
-        if (fs.existsSync(p)) return p;
-    }
-    return null;
-}
+const { findBrowserExecutable } = require('./browser_locator');
 
 const REG_PATTERNS = [/reg\.?\s*no\.?/i, /register/i, /roll\s*no/i, /student\s*id/i, /usn/i];
 
@@ -42,9 +27,9 @@ async function runPlaywrightMarksEntry({
     marks,
     confirmSave = true
 }) {
-    const executablePath = findInstalledBrowser();
+    const executablePath = findBrowserExecutable(chromium);
     if (!executablePath) {
-        throw new Error('No Chromium-based browser (Chrome/Edge) found on host.');
+        throw new Error('No Chromium-based browser (Chrome/Edge/Playwright) found on host.');
     }
 
     const logs = [];

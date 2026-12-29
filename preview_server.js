@@ -435,9 +435,10 @@ const server = http.createServer((req, res) => {
         const searchParams = new URLSearchParams(urlParts[1] || '');
         const targetSession = sanitizeSessionId(searchParams.get('session'));
         const customOrigin = searchParams.get('origin');
+        const protoHeader = (req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
         const reqHost = req.headers.host || '';
         const isLocalHost = !reqHost || reqHost.startsWith('localhost') || reqHost.startsWith('127.0.0.1');
-        const baseOrigin = customOrigin || (isLocalHost ? `http://${LOCAL_IP}:${PORT}` : `http://${reqHost}`);
+        const baseOrigin = customOrigin || (isLocalHost ? `http://${LOCAL_IP}:${PORT}` : `${protoHeader}://${reqHost}`);
         const phoneUrl = `${baseOrigin}/mobile/?session=${encodeURIComponent(targetSession)}`;
 
         QRCode.toBuffer(phoneUrl, {
@@ -1013,12 +1014,15 @@ wss.on('connection', (ws, req) => {
     });
 });
 
-process.on('SIGINT', async () => {
+async function shutdownGracefully() {
     await managedBrowser.closeAllSessions().catch(() => {});
     process.exit(0);
-});
+}
 
-server.listen(PORT, () => {
+process.on('SIGINT', shutdownGracefully);
+process.on('SIGTERM', shutdownGracefully);
+
+server.listen(PORT, '0.0.0.0', () => {
     console.log(`\n======================================================`);
     console.log(`⚡ SmartScan Server Ready (Multi-Faculty + Extension ZIP)`);
     console.log(`👉 Open SmartScan:  http://localhost:${PORT}/`);
