@@ -5,18 +5,32 @@
  */
 (function () {
     if (window.self !== window.top) return;
-    if (
-        window.location.port === "3000" &&
-        (window.location.pathname === "/" ||
-            window.location.pathname.startsWith("/desktop") ||
-            window.location.pathname.startsWith("/mobile") ||
-            window.location.pathname.startsWith("/test-portal-"))
-    ) {
-        return;
-    }
-
     const DEFAULT_SMARTSCAN_SERVER = /*SMARTSCAN_ORIGIN_START*/"http://localhost:3000"/*SMARTSCAN_ORIGIN_END*/;
     let SMARTSCAN_SERVER = (localStorage.getItem("smartscan_server_url") || DEFAULT_SMARTSCAN_SERVER).replace(/\/$/, "");
+
+    function isSmartScanSelfPage() {
+        const path = window.location.pathname || "/";
+        if (window.location.origin === SMARTSCAN_SERVER) return true;
+        if (
+            window.location.port === "3000" &&
+            (path === "/" || path.startsWith("/desktop") || path.startsWith("/mobile") || path.startsWith("/test-portal-"))
+        ) {
+            return true;
+        }
+        if (/^SmartScan\b/i.test(document.title || "")) return true;
+        if (
+            document.getElementById("pairing-section") ||
+            document.getElementById("panel-status-pill") ||
+            document.getElementById("main-workspace") ||
+            document.getElementById("scanner-view")
+        ) {
+            return true;
+        }
+        return false;
+    }
+
+    if (isSmartScanSelfPage()) return;
+
     let sessionId = sessionStorage.getItem("smartscan_session_id");
     if (!sessionId) {
         const rand = (window.crypto && crypto.randomUUID)
@@ -29,6 +43,7 @@
     let lastAppliedKey = "";
 
     function isMarksEntryPage() {
+        if (isSmartScanSelfPage()) return false;
         const passInputs = document.querySelectorAll("input[type='password']").length;
         if (passInputs > 0) return false;
         const text = (document.body?.innerText || "").toLowerCase();

@@ -49,10 +49,11 @@ html, body { height: 100%; width: 100%; background: var(--bg-main); color: var(-
 .status-pill.disconnected { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 
-.portal-launch-group { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 600px; justify-content: flex-end; }
+.portal-launch-group { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 780px; justify-content: flex-end; }
 .url-input {
     flex: 1;
-    max-width: 340px;
+    min-width: 180px;
+    max-width: 300px;
     background: #111a2e;
     border: 1px solid var(--border);
     color: #f8fafc;
@@ -115,6 +116,33 @@ html, body { height: 100%; width: 100%; background: var(--bg-main); color: var(-
 }
 .qr-card { text-align: center; background: var(--card-inner); border: 1px solid var(--border); padding: 20px; border-radius: 14px; }
 #qr-image { width: 220px; height: 220px; background: #fff; padding: 8px; border-radius: 10px; border: 3px solid var(--primary); display: block; margin: 0 auto 10px; }
+.qr-placeholder {
+    width: 220px;
+    height: 220px;
+    background: #0f172a;
+    border: 2px dashed rgba(96, 165, 250, 0.55);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    margin: 0 auto 10px;
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+.inline-backend-box {
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.inline-backend-row { display: flex; gap: 6px; }
 .qr-hint { font-size: 0.78rem; color: var(--text-muted); }
 
 .pairing-info { max-width: 380px; display: flex; flex-direction: column; gap: 12px; }

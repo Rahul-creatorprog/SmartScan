@@ -20,6 +20,9 @@ export default function DesktopHub() {
   const isEmbeddedInExtension = window.self !== window.top;
 
   const [phoneState, setPhoneState] = useState('waiting'); // waiting | paired | offline
+  const [backendReady, setBackendReady] = useState(false);
+  const [needsBackendSetup, setNeedsBackendSetup] = useState(false);
+  const [inlineBackendInput, setInlineBackendInput] = useState(backendBase);
   const [pairingUrl, setPairingUrl] = useState('Loading link...');
   const [qrSrc, setQrSrc] = useState('');
   const [extDownloadUrl, setExtDownloadUrl] = useState(apiUrl('/api/v1/extension/download'));
@@ -135,7 +138,8 @@ export default function DesktopHub() {
   useEffect(() => {
     fetch(apiUrl('/api/v1/network-info'))
       .then((r) => {
-        if (!r.ok) throw new Error('Backend unreachable');
+        const ct = r.headers.get('content-type') || '';
+        if (!r.ok || !ct.includes('application/json')) throw new Error('Backend unreachable');
         return r.json();
       })
       .then((info) => {
@@ -160,22 +164,28 @@ export default function DesktopHub() {
           apiUrl(`/api/v1/extension/download?origin=${encodeURIComponent(resolvedExtOrigin)}`)
         );
         setExtOrigin(resolvedExtOrigin);
+        setNeedsBackendSetup(false);
+        setBackendReady(true);
+        refreshApprovedQueue();
       })
       .catch(() => {
-        if (!backendBase && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
-          setPairingUrl("Click '🔌 Backend' in top bar & paste your Render server URL");
+        if (!backendBase) {
+          setNeedsBackendSetup(true);
+          setBackendReady(false);
+          setPairingUrl('Paste your Render server URL above/below to generate QR & activate scanning');
           setStageSubtitle(
-            'Connect your Render backend URL using the 🔌 Backend button above to activate QR & OCR.'
+            'Enter your Render Node backend URL once below (e.g. https://smartscan-api.onrender.com) to activate QR & OCR.'
           );
         } else {
-          setPairingUrl(`${window.location.origin}/mobile/?session=${sessionId}`);
+          setBackendReady(true);
+          setPairingUrl(`${window.location.origin}/mobile/?session=${sessionId}&backend=${encodeURIComponent(backendBase)}`);
         }
       });
-
-    refreshApprovedQueue();
   }, [sessionId, backendBase]);
 
   useEffect(() => {
+    if (!backendReady) return;
+
     let disposed = false;
     let timerId = null;
 
@@ -231,7 +241,7 @@ export default function DesktopHub() {
       if (timerId) clearTimeout(timerId);
       if (wsRef.current) wsRef.current.close();
     };
-  }, [sessionId]);
+  }, [sessionId, backendReady]);
 
   useEffect(() => {
     const onMsg = (evt) => {
@@ -608,11 +618,58 @@ export default function DesktopHub() {
 
             <div id="pairing-section" className={`pairing-stage ${showQrInstead ? '' : 'hidden'}`}>
               <div className="qr-card">
-                <img id="qr-image" className="qr-code-img" src={qrSrc} alt="Scan QR Code to Pair Phone" />
+                {qrSrc ? (
+                  <img id="qr-image" className="qr-code-img" src={qrSrc} alt="Scan QR Code to Pair Phone" />
+                ) : (
+                  <div id="qr-placeholder" className="qr-placeholder">
+                    <span style={{ fontSize: '2rem' }}>{needsBackendSetup ? '🔌' : '⏳'}</span>
+                    <strong>{needsBackendSetup ? 'Render Backend Needed' : 'Loading QR Code...'}</strong>
+                    <span>
+                      {needsBackendSetup
+                        ? 'Connect your Render URL on the right to generate your live phone pairing QR.'
+                        : 'Connecting to SmartScan backend...'}
+                    </span>
+                  </div>
+                )}
                 <div className="qr-hint">Point your mobile phone camera at this QR code</div>
               </div>
 
               <div className="pairing-info">
+                {needsBackendSetup ? (
+                  <div className="inline-backend-box">
+                    <label style={{ margin: 0 }}>Connect Render Backend URL</label>
+                    <div className="inline-backend-row">
+                      <input
+                        id="inline-backend-input"
+                        type="text"
+                        className="url-input"
+                        style={{ maxWidth: 'none' }}
+                        placeholder="https://your-app.onrender.com"
+                        value={inlineBackendInput}
+                        onChange={(e) => setInlineBackendInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && inlineBackendInput.trim()) {
+                            setBackendBase(inlineBackendInput.trim());
+                            window.location.reload();
+                          }
+                        }}
+                      />
+                      <button
+                        id="inline-backend-btn"
+                        className="btn-primary-sm"
+                        type="button"
+                        onClick={() => {
+                          if (!inlineBackendInput.trim()) return;
+                          setBackendBase(inlineBackendInput.trim());
+                          window.location.reload();
+                        }}
+                      >
+                        Connect
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+
                 <label>Direct Mobile Scanner Link</label>
                 <div className="copy-row">
                   <code id="pairing-url-display">{pairingUrl}</code>
