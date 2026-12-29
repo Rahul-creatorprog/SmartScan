@@ -7,7 +7,8 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "start": "node preview_server.js"
+    "start": "node preview_server.js",
+    "build": "cd frontend && npm install && npm run build"
   },
   "dependencies": {
     "onnxruntime-node": "^1.31.1",

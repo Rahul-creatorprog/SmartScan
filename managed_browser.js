@@ -92,7 +92,7 @@ class ManagedBrowserManager {
 
     async _getSharedBrowser() {
         if (!this.execPath) {
-            throw new Error('Chrome/Edge executable not found on server for Managed Browser.');
+            throw new Error('Server Chromium unavailable on lightweight Node hosting — click "🧩 Download Extension" to use SmartScan directly inside your Chrome/Edge tab.');
         }
         if (this.sharedBrowserPromise) {
             try {

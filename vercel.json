@@ -1,11 +1,11 @@
 {
+  "installCommand": "cd frontend && npm install",
+  "buildCommand": "cd frontend && npm run build",
+  "outputDirectory": "frontend/dist",
   "rewrites": [
-    { "source": "/", "destination": "/frontend/desktop/panel.html" },
-    { "source": "/desktop", "destination": "/frontend/desktop/panel.html" },
-    { "source": "/desktop/", "destination": "/frontend/desktop/panel.html" },
-    { "source": "/desktop/(.*)", "destination": "/frontend/desktop/$1" },
-    { "source": "/mobile", "destination": "/frontend/mobile/index.html" },
-    { "source": "/mobile/", "destination": "/frontend/mobile/index.html" },
-    { "source": "/mobile/(.*)", "destination": "/frontend/mobile/$1" }
+    { "source": "/mobile", "destination": "/mobile.html" },
+    { "source": "/mobile/(.*)", "destination": "/mobile.html" },
+    { "source": "/desktop", "destination": "/index.html" },
+    { "source": "/desktop/(.*)", "destination": "/index.html" }
   ]
 }

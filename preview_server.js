@@ -836,12 +836,17 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    // 5. Clean Scanner-First Startup Entry (no pre-loaded test portals!)
+    const distDir = path.join(BASE_DIR, 'frontend', 'dist');
+    const distIndex = path.join(distDir, 'index.html');
+    const distMobile = path.join(distDir, 'mobile.html');
+    const hasReactBuild = fs.existsSync(distIndex) && fs.existsSync(distMobile);
+
+    // 5. Clean Scanner-First Startup Entry (serves built React Vite UI when available)
     if (reqUrl === '/' || reqUrl === '/index.html') {
-        const panelPath = path.join(BASE_DIR, 'frontend', 'desktop', 'panel.html');
-        if (fs.existsSync(panelPath)) {
+        const entryPath = hasReactBuild ? distIndex : path.join(BASE_DIR, 'frontend', 'desktop', 'panel.html');
+        if (fs.existsSync(entryPath)) {
             res.writeHead(200, { 'Content-Type': 'text/html' });
-            fs.createReadStream(panelPath).pipe(res);
+            fs.createReadStream(entryPath).pipe(res);
             return;
         }
         res.writeHead(302, { Location: '/desktop/' });
@@ -860,7 +865,14 @@ const server = http.createServer((req, res) => {
 
     // Static files
     let filePath = '';
-    if (reqUrl.startsWith('/mobile/')) {
+    if (hasReactBuild && reqUrl.startsWith('/assets/')) {
+        let sub = reqUrl.replace('/assets/', '');
+        filePath = path.join(distDir, 'assets', sub);
+    } else if (hasReactBuild && (reqUrl === '/mobile/' || reqUrl === '/mobile/index.html')) {
+        filePath = distMobile;
+    } else if (hasReactBuild && (reqUrl === '/desktop/' || reqUrl === '/desktop/panel.html' || reqUrl === '/desktop/index.html')) {
+        filePath = distIndex;
+    } else if (reqUrl.startsWith('/mobile/')) {
         let sub = reqUrl.replace('/mobile/', '');
         filePath = path.join(BASE_DIR, 'frontend', 'mobile', sub || 'index.html');
     } else if (reqUrl.startsWith('/desktop/')) {
