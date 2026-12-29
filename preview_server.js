@@ -435,11 +435,14 @@ const server = http.createServer((req, res) => {
         const searchParams = new URLSearchParams(urlParts[1] || '');
         const targetSession = sanitizeSessionId(searchParams.get('session'));
         const customOrigin = searchParams.get('origin');
+        const customMobileUrl = searchParams.get('mobile_url');
         const protoHeader = (req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
         const reqHost = req.headers.host || '';
         const isLocalHost = !reqHost || reqHost.startsWith('localhost') || reqHost.startsWith('127.0.0.1');
         const baseOrigin = customOrigin || (isLocalHost ? `http://${LOCAL_IP}:${PORT}` : `${protoHeader}://${reqHost}`);
-        const phoneUrl = `${baseOrigin}/mobile/?session=${encodeURIComponent(targetSession)}`;
+        const phoneUrl = (customMobileUrl && /^https?:\/\//i.test(customMobileUrl))
+            ? customMobileUrl
+            : `${baseOrigin}/mobile/?session=${encodeURIComponent(targetSession)}`;
 
         QRCode.toBuffer(phoneUrl, {
             width: 260,

@@ -19,6 +19,7 @@ class SmartScanWorkspace {
         this.portalUrlInput = document.getElementById("portal-url-input");
         this.launchBrowserBtn = document.getElementById("launch-browser-btn");
         this.extHelpBtn = document.getElementById("ext-help-btn");
+        this.backendCfgBtn = document.getElementById("backend-cfg-btn");
         this.extModal = document.getElementById("ext-modal");
         this.closeExtModal = document.getElementById("close-ext-modal");
 
@@ -104,31 +105,57 @@ class SmartScanWorkspace {
         return stored;
     }
 
+    apiUrl(pathOrUrl) {
+        return window.SmartScanConfig ? window.SmartScanConfig.apiUrl(pathOrUrl) : pathOrUrl;
+    }
+
     init() {
         if (this.sessionBadge) this.sessionBadge.textContent = `Session: ${this.sessionId}`;
 
+        const backendBase = window.SmartScanConfig ? window.SmartScanConfig.getBackendBase() : "";
+        if (this.backendCfgBtn && backendBase) {
+            this.backendCfgBtn.textContent = "🔌 Render Connected";
+            this.backendCfgBtn.title = `Connected Backend: ${backendBase}`;
+        }
+
         // Set crisp QR image, Mobile Link & pre-configured Extension ZIP download URL
-        fetch("/api/v1/network-info")
-            .then(r => r.json())
+        fetch(this.apiUrl("/api/v1/network-info"))
+            .then(r => {
+                if (!r.ok) throw new Error("Backend unreachable");
+                return r.json();
+            })
             .then(info => {
                 const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-                const origin = isLocal ? `http://${info.local_ip}:${info.port}` : window.location.origin;
-                const mobileUrl = `${origin}/mobile/?session=${encodeURIComponent(this.sessionId)}`;
+                const frontendOrigin = backendBase
+                    ? window.location.origin
+                    : (isLocal ? `http://${info.local_ip}:${info.port}` : window.location.origin);
+                const mobileUrl = backendBase
+                    ? `${frontendOrigin}/mobile/?session=${encodeURIComponent(this.sessionId)}&backend=${encodeURIComponent(backendBase)}`
+                    : `${frontendOrigin}/mobile/?session=${encodeURIComponent(this.sessionId)}`;
+                const extOrigin = backendBase || frontendOrigin;
+
                 this.pairingUrlDisplay.textContent = mobileUrl;
                 const qrImg = document.getElementById("qr-image");
                 if (qrImg) {
-                    qrImg.src = `/api/v1/qr-image?session=${encodeURIComponent(this.sessionId)}&origin=${encodeURIComponent(origin)}&t=${Date.now()}`;
+                    qrImg.src = this.apiUrl(`/api/v1/qr-image?session=${encodeURIComponent(this.sessionId)}&origin=${encodeURIComponent(frontendOrigin)}&mobile_url=${encodeURIComponent(mobileUrl)}&t=${Date.now()}`);
                 }
-                const extDownloadUrl = `/api/v1/extension/download?origin=${encodeURIComponent(origin)}`;
+                const extDownloadUrl = this.apiUrl(`/api/v1/extension/download?origin=${encodeURIComponent(extOrigin)}`);
                 const extLink = document.getElementById("ext-zip-download-link");
                 const quickExtLink = document.getElementById("quick-ext-download");
                 const extOriginLabel = document.getElementById("ext-configured-origin");
                 if (extLink) extLink.href = extDownloadUrl;
                 if (quickExtLink) quickExtLink.href = extDownloadUrl;
-                if (extOriginLabel) extOriginLabel.textContent = origin;
+                if (extOriginLabel) extOriginLabel.textContent = extOrigin;
             })
             .catch(() => {
-                this.pairingUrlDisplay.textContent = `${window.location.origin}/mobile/?session=${this.sessionId}`;
+                if (!backendBase && !["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+                    this.pairingUrlDisplay.textContent = "Click '🔌 Backend' in top bar & paste your Render server URL";
+                    if (this.scannerStageSub) {
+                        this.scannerStageSub.textContent = "Connect your Render backend URL using the 🔌 Backend button above to activate QR & OCR.";
+                    }
+                } else {
+                    this.pairingUrlDisplay.textContent = `${window.location.origin}/mobile/?session=${this.sessionId}`;
+                }
             });
 
         this.connectWebSocket();
@@ -160,7 +187,7 @@ class SmartScanWorkspace {
         this.approveBtn?.addEventListener("click", () => this.handleApprove());
         this.rejectBtn?.addEventListener("click", () => this.handleReject());
         this.exportCsvBtn?.addEventListener("click", () => {
-            window.open(`/api/v1/export/csv?session=${encodeURIComponent(this.sessionId)}`, "_blank");
+            window.open(this.apiUrl(`/api/v1/export/csv?session=${encodeURIComponent(this.sessionId)}`), "_blank");
         });
 
         // Managed Browser Actions (Explicit user click only!)
@@ -211,14 +238,27 @@ class SmartScanWorkspace {
             this.sendWs({ type: "BROWSER_INPUT", event: "keydown", key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey });
         });
 
-        // Extension Modal
+        // Extension Modal & Backend URL Configuration
         this.extHelpBtn?.addEventListener("click", () => this.extModal.classList.remove("hidden"));
         this.closeExtModal?.addEventListener("click", () => this.extModal.classList.add("hidden"));
+        this.backendCfgBtn?.addEventListener("click", () => {
+            const cur = window.SmartScanConfig ? window.SmartScanConfig.getBackendBase() : "";
+            const next = prompt(
+                "Enter your Render Backend URL (e.g. https://smartscan-automation.onrender.com)\nLeave blank to use same server host:",
+                cur
+            );
+            if (next !== null) {
+                window.SmartScanConfig?.setBackendBase(next);
+                window.location.reload();
+            }
+        });
     }
 
     connectWebSocket() {
-        const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-        this.ws = new WebSocket(`${proto}//${window.location.host}/ws/desktop/${encodeURIComponent(this.sessionId)}`);
+        const wsEndpoint = window.SmartScanConfig
+            ? window.SmartScanConfig.wsUrl(`/ws/desktop/${encodeURIComponent(this.sessionId)}`)
+            : `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/desktop/${encodeURIComponent(this.sessionId)}`;
+        this.ws = new WebSocket(wsEndpoint);
 
         this.ws.onmessage = (evt) => {
             try {
@@ -288,7 +328,7 @@ class SmartScanWorkspace {
         const fd = new FormData();
         fd.append("file", file, file.name);
         fd.append("session_id", this.sessionId);
-        const res = await fetch("/api/v1/scan/upload", { method: "POST", body: fd });
+        const res = await fetch(this.apiUrl("/api/v1/scan/upload"), { method: "POST", body: fd });
         if (res.ok) {
             const data = await res.json();
             this.loadScannedBooklet(data);
@@ -306,13 +346,13 @@ class SmartScanWorkspace {
             this.scannerStageSub.textContent = "Review recognized handwriting crops against the original front sheet.";
         }
         if (data.image_url) {
-            this.sheetPreviewImg.src = data.image_url + bust;
+            this.sheetPreviewImg.src = this.apiUrl(data.image_url) + bust;
         }
         if (this.formatBadge && data.booklet_format) {
             this.formatBadge.textContent = `Format: ${data.booklet_format}`;
         }
         if (data.header_crop_url && this.headerCropBar && this.headerCropImg) {
-            this.headerCropImg.src = data.header_crop_url + bust;
+            this.headerCropImg.src = this.apiUrl(data.header_crop_url) + bust;
             this.headerCropBar.classList.remove("hidden");
         }
 
@@ -360,7 +400,7 @@ class SmartScanWorkspace {
             const isLow = (item.confidence ?? 1.0) < 0.85;
             const confPct = Math.round((item.confidence ?? 0.95) * 100);
             const cropHtml = item.crop_url
-                ? `<img src="${item.crop_url + bust}" alt="${item.question_no}" style="height:28px;max-width:58px;object-fit:contain;background:#fff;border-radius:4px;">`
+                ? `<img src="${this.apiUrl(item.crop_url) + bust}" alt="${item.question_no}" style="height:28px;max-width:58px;object-fit:contain;background:#fff;border-radius:4px;">`
                 : `<span style="font-size:0.7rem;color:#94a3b8;">${item.course_outcome || "CO"} (${confPct}%)</span>`;
 
             tr.innerHTML = `
@@ -403,7 +443,7 @@ class SmartScanWorkspace {
         if (this.approveBtn) this.approveBtn.disabled = true;
 
         try {
-            const res = await fetch("/api/v1/portal/approve", {
+            const res = await fetch(this.apiUrl("/api/v1/portal/approve"), {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -471,7 +511,7 @@ class SmartScanWorkspace {
         let okCount = 0, failList = [];
         for (const item of this.approvedQueue) {
             try {
-                const res = await fetch("/api/v1/browser/enter-marks", {
+                const res = await fetch(this.apiUrl("/api/v1/browser/enter-marks"), {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
@@ -507,7 +547,7 @@ class SmartScanWorkspace {
 
     async refreshApprovedQueue() {
         try {
-            const res = await fetch(`/api/v1/approved-queue?session=${encodeURIComponent(this.sessionId)}`);
+            const res = await fetch(this.apiUrl(`/api/v1/approved-queue?session=${encodeURIComponent(this.sessionId)}`));
             const data = await res.json();
             this.approvedQueue = data.entries || [];
             this.queueCountBadge.textContent = `${this.approvedQueue.length} Approved`;
@@ -547,7 +587,7 @@ class SmartScanWorkspace {
         this.portalEntryControls.classList.remove("hidden");
 
         try {
-            const res = await fetch("/api/v1/browser/open", {
+            const res = await fetch(this.apiUrl("/api/v1/browser/open"), {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ session_id: this.sessionId, url: rawUrl })
@@ -563,7 +603,7 @@ class SmartScanWorkspace {
     }
 
     async navigateBrowser(action, url) {
-        await fetch("/api/v1/browser/navigate", {
+        await fetch(this.apiUrl("/api/v1/browser/navigate"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ session_id: this.sessionId, action, url })
@@ -582,7 +622,7 @@ class SmartScanWorkspace {
         this.learningDrawer.classList.remove("hidden");
         this.learningBody.textContent = "Inspecting portal DOM structure, headings, accessible labels, and Save buttons...";
         try {
-            const res = await fetch(`/api/v1/browser/learning-mode?session=${encodeURIComponent(this.sessionId)}`);
+            const res = await fetch(this.apiUrl(`/api/v1/browser/learning-mode?session=${encodeURIComponent(this.sessionId)}`));
             const data = await res.json();
             if (!res.ok) throw new Error(data.message);
             this.lastLearningAnalysis = data;
@@ -602,7 +642,7 @@ class SmartScanWorkspace {
 
     async saveCurrentLearningConfig() {
         if (!this.lastLearningAnalysis?.proposed_mapping) return;
-        const res = await fetch("/api/v1/browser/save-config", {
+        const res = await fetch(this.apiUrl("/api/v1/browser/save-config"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -625,7 +665,7 @@ class SmartScanWorkspace {
         }
         this.showStatus(confirmSave ? "💾 Saving verified marks in portal..." : "🤖 Filling & read-back verifying in open browser...", "success");
         try {
-            const res = await fetch("/api/v1/browser/enter-marks", {
+            const res = await fetch(this.apiUrl("/api/v1/browser/enter-marks"), {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -640,7 +680,7 @@ class SmartScanWorkspace {
             this.showStatus(`✓ ${confirmSave ? "Saved & " : ""}Read-Back Verified (${data.read_back_verified}/${data.fields_filled} fields) in ${data.detected_layout}!`, "success");
             if (data.screenshot_url) {
                 this.pwLogOutput.textContent = (data.logs || []).join("\n");
-                this.pwScreenshotLink.href = data.screenshot_url;
+                this.pwScreenshotLink.href = this.apiUrl(data.screenshot_url);
                 this.pwAuditBox.classList.remove("hidden");
             }
         } catch (err) {

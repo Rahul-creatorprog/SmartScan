@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/frontend/desktop/panel.html" },
+    { "source": "/desktop", "destination": "/frontend/desktop/panel.html" },
+    { "source": "/desktop/", "destination": "/frontend/desktop/panel.html" },
+    { "source": "/desktop/(.*)", "destination": "/frontend/desktop/$1" },
+    { "source": "/mobile", "destination": "/frontend/mobile/index.html" },
+    { "source": "/mobile/", "destination": "/frontend/mobile/index.html" },
+    { "source": "/mobile/(.*)", "destination": "/frontend/mobile/$1" }
+  ]
+}

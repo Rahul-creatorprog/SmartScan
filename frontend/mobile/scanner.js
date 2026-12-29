@@ -379,7 +379,8 @@ class SmartScanMobileController {
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), 45000);
             try {
-                const resp = await fetch("/api/v1/scan/upload", {
+                const uploadUrl = window.SmartScanConfig ? window.SmartScanConfig.apiUrl("/api/v1/scan/upload") : "/api/v1/scan/upload";
+                const resp = await fetch(uploadUrl, {
                     method: "POST",
                     body: formData,
                     signal: ctrl.signal
@@ -423,8 +424,9 @@ class SmartScanMobileController {
             }
 
             // Keep local DataURL preview visible cleanly (fallback to server URL only if needed)
-            if (!this.currentPreviewUrl && result.image_url) {
-                this.capturedPreview.src = result.image_url;
+            const remoteImgUrl = (window.SmartScanConfig && result.image_url) ? window.SmartScanConfig.apiUrl(result.image_url) : result.image_url;
+            if (!this.currentPreviewUrl && remoteImgUrl) {
+                this.capturedPreview.src = remoteImgUrl;
             }
             this.previewTitle.textContent = "Uploaded Sheet Preview";
             this.previewStatusBadge.textContent = "✓ Sent & Recognized";
@@ -439,7 +441,7 @@ class SmartScanMobileController {
             this.addScanHistoryEntry({
                 scanId: result.scan_id,
                 timestamp: new Date().toLocaleTimeString(),
-                previewUrl: this.currentPreviewUrl || result.image_url,
+                previewUrl: this.currentPreviewUrl || remoteImgUrl,
                 status: `Recognized (${result.student_reg_no || "2426J1546"})`
             });
 
@@ -493,7 +495,8 @@ class SmartScanMobileController {
         const regNo = this.mobileRegInput.value.trim();
         const subjectCode = this.mobileSubjectInput.value.trim();
         try {
-            const res = await fetch("/api/v1/portal/approve", {
+            const approveUrl = window.SmartScanConfig ? window.SmartScanConfig.apiUrl("/api/v1/portal/approve") : "/api/v1/portal/approve";
+            const res = await fetch(approveUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -539,8 +542,9 @@ class SmartScanMobileController {
     // ==========================================
 
     connectWebSocket() {
-        const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-        const wsUrl = `${protocol}//${window.location.host}/ws/mobile/${this.sessionId}`;
+        const wsUrl = window.SmartScanConfig
+            ? window.SmartScanConfig.wsUrl(`/ws/mobile/${encodeURIComponent(this.sessionId)}`)
+            : `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}/ws/mobile/${encodeURIComponent(this.sessionId)}`;
 
         this.connectionText.textContent = "Connecting...";
         this.ws = new WebSocket(wsUrl);
