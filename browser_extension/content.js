@@ -5,7 +5,7 @@
  */
 (function () {
     if (window.self !== window.top) return;
-    const DEFAULT_SMARTSCAN_SERVER = /*SMARTSCAN_ORIGIN_START*/"http://localhost:3000"/*SMARTSCAN_ORIGIN_END*/;
+    const DEFAULT_SMARTSCAN_SERVER = /*SMARTSCAN_ORIGIN_START*/"https://smartscan-1-48by.onrender.com"/*SMARTSCAN_ORIGIN_END*/;
     let SMARTSCAN_SERVER = (localStorage.getItem("smartscan_server_url") || DEFAULT_SMARTSCAN_SERVER).replace(/\/$/, "");
 
     function isSmartScanSelfPage() {

@@ -4,9 +4,14 @@
 const STORAGE_KEY = 'smartscan_backend_url';
 const SESSION_KEY = 'smartscan_session_id';
 
-// Optional: set your permanent Render URL here (e.g. "https://smartscan-automation.onrender.com")
-// so Vercel deployments connect automatically without clicking "🔌 Backend".
-const DEFAULT_BACKEND_URL = '';
+// Live Render backend URL for Vercel frontend deployments (same-origin on localhost / Render itself)
+const LIVE_RENDER_URL = 'https://smartscan-1-48by.onrender.com';
+const DEFAULT_BACKEND_URL =
+    typeof window !== 'undefined' &&
+    (['localhost', '127.0.0.1'].includes(window.location.hostname) ||
+        window.location.origin === LIVE_RENDER_URL)
+        ? ''
+        : LIVE_RENDER_URL;
 
 export function normalizeOrigin(raw) {
     const val = String(raw || '').trim().replace(/\/+$/, '');
